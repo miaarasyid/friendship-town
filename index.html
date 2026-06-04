@@ -456,7 +456,7 @@
       <aside class="drawer" aria-label="Friend profile cards">
         <h2>Profile Cards</h2>
         <div class="deck dropzone" id="startArea" data-bowl="start">
-          <article class="friend-card" draggable="true" id="sarah" data-answer="close" style="--portrait-bg: #ffd6df;">
+          <article class="friend-card" id="sarah" data-answer="close" style="--portrait-bg: #ffd6df;">
             <div class="portrait" aria-hidden="true">🌷</div>
             <div class="card-copy">
               <div class="card-topline"><span>Close</span><span>+500</span></div>
@@ -466,7 +466,7 @@
             </div>
           </article>
 
-          <article class="friend-card" draggable="true" id="alya" data-answer="casual" style="--portrait-bg: #ffe9a8;">
+          <article class="friend-card" id="alya" data-answer="casual" style="--portrait-bg: #ffe9a8;">
             <div class="portrait" aria-hidden="true">📚</div>
             <div class="card-copy">
               <div class="card-topline"><span>Classmate</span><span>+250</span></div>
@@ -476,7 +476,7 @@
             </div>
           </article>
 
-          <article class="friend-card" draggable="true" id="meiling" data-answer="acquaintance" style="--portrait-bg: #dff0c7;">
+          <article class="friend-card" id="meiling" data-answer="acquaintance" style="--portrait-bg: #dff0c7;">
             <div class="portrait" aria-hidden="true">🎀</div>
             <div class="card-copy">
               <div class="card-topline"><span>Known</span><span>+100</span></div>
@@ -486,7 +486,7 @@
             </div>
           </article>
 
-          <article class="friend-card" draggable="true" id="gamergirl" data-answer="online" style="--portrait-bg: #c7def5;">
+          <article class="friend-card" id="gamergirl" data-answer="online" style="--portrait-bg: #c7def5;">
             <div class="portrait" aria-hidden="true">🎮</div>
             <div class="card-copy">
               <div class="card-topline"><span>Online</span><span>+80</span></div>
@@ -496,7 +496,7 @@
             </div>
           </article>
 
-          <article class="friend-card" draggable="true" id="emma" data-answer="online" style="--portrait-bg: #e5d6ff;">
+          <article class="friend-card" id="emma" data-answer="online" style="--portrait-bg: #e5d6ff;">
             <div class="portrait" aria-hidden="true">💌</div>
             <div class="card-copy">
               <div class="card-topline"><span>Online</span><span>+80</span></div>
@@ -506,7 +506,7 @@
             </div>
           </article>
 
-          <article class="friend-card" draggable="true" id="aisyah" data-answer="casual" style="--portrait-bg: #ffd7ae;">
+          <article class="friend-card" id="aisyah" data-answer="casual" style="--portrait-bg: #ffd7ae;">
             <div class="portrait" aria-hidden="true">🏐</div>
             <div class="card-copy">
               <div class="card-topline"><span>Team</span><span>+250</span></div>
@@ -516,7 +516,7 @@
             </div>
           </article>
 
-          <article class="friend-card" draggable="true" id="hana" data-answer="close" style="--portrait-bg: #c2e9dd;">
+          <article class="friend-card" id="hana" data-answer="close" style="--portrait-bg: #c2e9dd;">
             <div class="portrait" aria-hidden="true">🏡</div>
             <div class="card-copy">
               <div class="card-topline"><span>Trusted</span><span>+500</span></div>
@@ -526,7 +526,7 @@
             </div>
           </article>
 
-          <article class="friend-card" draggable="true" id="tiktok" data-answer="online" style="--portrait-bg: #f6c3d2;">
+          <article class="friend-card" id="tiktok" data-answer="online" style="--portrait-bg: #f6c3d2;">
             <div class="portrait" aria-hidden="true">📱</div>
             <div class="card-copy">
               <div class="card-topline"><span>Online</span><span>+80</span></div>
@@ -597,7 +597,6 @@
   </main>
 
   <script>
-    let draggedItem = null;
     let pointerDrag = null;
 
     const startArea = document.getElementById("startArea");
@@ -608,39 +607,8 @@
     const places = Array.from(document.querySelectorAll(".place"));
 
     cards.forEach((card) => {
-      card.addEventListener("dragstart", () => {
-        draggedItem = card;
-      });
-
-      card.addEventListener("dragend", () => {
-        draggedItem = null;
-        clearDropHints();
-      });
-
+      card.addEventListener("dragstart", (event) => event.preventDefault());
       card.addEventListener("pointerdown", startPointerDrag);
-    });
-
-    dropzones.forEach((zone) => {
-      zone.addEventListener("dragover", (event) => {
-        event.preventDefault();
-        setDropHint(zone);
-      });
-
-      zone.addEventListener("dragleave", () => {
-        clearDropHints();
-      });
-
-      zone.addEventListener("drop", (event) => {
-        event.preventDefault();
-
-        if (draggedItem) {
-          zone.appendChild(draggedItem);
-          markUnanswered(draggedItem);
-          updateScore(0);
-        }
-
-        clearDropHints();
-      });
     });
 
     function startPointerDrag(event) {
@@ -651,6 +619,13 @@
       const card = event.currentTarget;
       const rect = card.getBoundingClientRect();
       const placeholder = document.createElement("div");
+
+      event.preventDefault();
+
+      if (pointerDrag) {
+        finishPointerDrag(null);
+      }
+
       placeholder.style.width = `${rect.width}px`;
       placeholder.style.height = `${rect.height}px`;
       placeholder.style.borderRadius = "18px";
@@ -672,10 +647,9 @@
       document.body.appendChild(card);
       movePointerCard(event.clientX, event.clientY);
 
-      card.setPointerCapture(event.pointerId);
-      card.addEventListener("pointermove", onPointerMove);
-      card.addEventListener("pointerup", endPointerDrag);
-      card.addEventListener("pointercancel", endPointerDrag);
+      document.addEventListener("pointermove", onPointerMove);
+      document.addEventListener("pointerup", endPointerDrag);
+      document.addEventListener("pointercancel", endPointerDrag);
     }
 
     function onPointerMove(event) {
@@ -693,8 +667,17 @@
         return;
       }
 
-      const { card, placeholder } = pointerDrag;
       const zone = getDropzoneAt(event.clientX, event.clientY);
+
+      finishPointerDrag(zone);
+    }
+
+    function finishPointerDrag(zone) {
+      if (!pointerDrag) {
+        return;
+      }
+
+      const { card, placeholder } = pointerDrag;
 
       card.classList.remove("dragging");
       card.style.position = "";
@@ -711,10 +694,9 @@
         placeholder.replaceWith(card);
       }
 
-      card.releasePointerCapture(event.pointerId);
-      card.removeEventListener("pointermove", onPointerMove);
-      card.removeEventListener("pointerup", endPointerDrag);
-      card.removeEventListener("pointercancel", endPointerDrag);
+      document.removeEventListener("pointermove", onPointerMove);
+      document.removeEventListener("pointerup", endPointerDrag);
+      document.removeEventListener("pointercancel", endPointerDrag);
       pointerDrag = null;
       clearDropHints();
     }
